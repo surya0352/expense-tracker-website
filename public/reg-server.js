@@ -28,9 +28,19 @@ mongoose.connect('mongodb://127.0.0.1:27017/registrationDB')
 .catch(err => console.error(err));
 
 let userSchema = new mongoose.Schema({
-    name: String,
-    email: String,
-    password: String,
+    name: {
+    type: String,
+    required: true
+  },
+    email: {
+    type: String,
+    required: true,
+    unique: true
+  },
+  password: {
+    type: String,
+    required: true
+  }
 });
 
 const User = mongoose.model('data', userSchema);
