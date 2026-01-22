@@ -10,6 +10,10 @@ body{
     display: flex;
     justify-content: center;
     align-items: center;
+    background-image: url(../public/assets/bg-img.jpeg);
+    background-size: cover;
+    background-position: center;
+
     }
 
 .main-box{
@@ -18,7 +22,9 @@ body{
     display: flex;
     justify-content: center;
     align-items: center;
-    border: 2px solid black;}
+    border: 2px solid black;
+    background-color: white;
+    }
 
 .wel-box{
     width:  50%;
@@ -39,6 +45,7 @@ body{
     display: flex;
     flex-direction: column;
     justify-content: center;
+    gap: 10px;
     align-items: center;
     background-color: white;
     color: black;
@@ -50,15 +57,16 @@ body{
     justify-content: center;}
 
 #detail-box{padding-left: 10px;
-    height: 25px;
+    height: 28px;
     width: 350px;
     background-color: darkgray;
     color: black;
     border: 2px solid gray;
     }
+#detail-box::placeholder{color: black;}
 
 #reg-button{
     height: 25px;
     width: 180px;
-
+    border: 2px solid gray;
     }
