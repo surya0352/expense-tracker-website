@@ -30,6 +30,7 @@ body{
     background-color: #003e49;
     color: white;
     border-radius:0 140px 140px 0 ;
+    font-family: 'Poppins', sans-serif;
 }
 
 .reg-box{
@@ -42,3 +43,5 @@ body{
     background-color: white;
     color: black;
 }
+
+.login-btn{opacity: 0.75;}
