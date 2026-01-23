@@ -44,7 +44,8 @@ body {
 }
 
 #login-btn {
-    height: 38px;
+    margin-left: 30%;
+    height: 40px;
     width: 140px;
     background-color: #2b2423;
     color: white;
@@ -54,8 +55,8 @@ body {
 }
 
 #detail-box {
-    padding-left: 10px;
-    height: 32px;
+    padding-left: 15px;
+    height: 38px;
     width: 350px;
     background-color: darkgray;
     color: black;
