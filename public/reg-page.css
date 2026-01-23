@@ -10,11 +10,13 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
-    background-image: url(../public/assets/bg-img.jpeg);
+
+    background-image: url("assets/bg-img.jpeg");
     background-size: cover;
     background-position: center;
-
+    background-repeat: no-repeat;
 }
+
 
 .main-box {
     width: 60vw;
@@ -73,7 +75,16 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
+    gap: 15px;             
 }
+
+.login-btn img {
+    display: block;
+    height: 45px;
+    width: 45px;
+    object-fit: contain;
+}
+
 
 #detail-box {
     padding-left: 10px;
