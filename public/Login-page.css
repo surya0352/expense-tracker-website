@@ -1,9 +1,10 @@
-*{
+* {
     padding: 0;
     margin: 0;
 }
-body{
-    width:  100vw;
+
+body {
+    width: 100vw;
     height: 100vh;
     display: flex;
     justify-content: center;
@@ -11,47 +12,80 @@ body{
     background-image: url(../public/assets/bg-img.jpeg);
     background-size: cover;
     background-position: center;
-
-    }
-
-
-
-.login{
-    width:  50%;
-    height: 100%;
-    background-color: white;
-    text-align:center;
-    display: flex;
-    flex-direction: column;
-     border: 2px solid black;
-    background-color: white;
-    
 }
-.main-box{
-   width:  60vw;
+
+.main-box {
+    width: 60vw;
     height: 60vh;
     display: flex;
     justify-content: center;
     align-items: center;
-    border: 2px solid black;
+    border: 2px solid lightgray;
     background-color: white;
 }
 
-.wel-box{
-     width:  50%;
+.login {
+    width: 50%;
+    height: 100%;
+    background-color: white;
+    gap: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    background-color: white;
+    font-family: 'Poppins', sans-serif;
+}
+
+.login a {
+    text-decoration: none;
+    color: #2b2423;
+    font-weight: bold;
+}
+
+#login-btn {
+    height: 38px;
+    width: 140px;
+    background-color: #2b2423;
+    color: white;
+    border: 2px solid gray;
+    border-radius: 15px;
+    cursor: pointer;
+}
+
+#detail-box {
+    padding-left: 10px;
+    height: 32px;
+    width: 350px;
+    background-color: darkgray;
+    color: black;
+    border: 2px solid gray;
+}
+
+.wel-box {
+    width: 50%;
     height: 100%;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    background-color: #003e49;
+    gap: 10px;
+    background-color: #2b2423;
     color: white;
-    border-radius:140px 0 0 140px ;
+    border-radius: 140px 0 0 140px;
     font-family: 'Poppins', sans-serif;
 }
-#detail-box::placeholder{color: black;}
-#button{
-    height: 25px;
-    width: 180px;
+
+#detail-box::placeholder {
+    color: black;
+}
+
+#wel-btn {
+    height: 35px;
+    width: 125px;
+    background-color: white;
+    color: #2b2423;
     border: 2px solid gray;
-    }
+    border-radius: 15px;
+    cursor: pointer;
+}
