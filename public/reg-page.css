@@ -1,0 +1,92 @@
+*{
+    margin: 0;
+    padding: 0;
+
+}
+
+body{
+    width:  100vw;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-image: url(../public/assets/bg-img.jpeg);
+    background-size: cover;
+    background-position: center;
+
+    }
+
+.main-box{
+    width:  60vw;
+    height: 60vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: 2px solid black;
+    background-color: white;
+    }
+
+.wel-box{
+    width:  50%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background-color: #2b2423;
+    color: white;
+    border-radius:0 140px 140px 0 ;
+    font-family: 'Poppins', sans-serif;
+}
+#wel-btn{
+    height: 35px;
+    width: 125px;
+    background-color:white;
+    color: #2b2423;
+    border: 2px solid gray;
+    border-radius: 15px;
+    cursor: pointer;
+}
+
+.reg-box{
+    width:  50%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+    align-items: center;
+    background-color: white;
+    color: black;
+    font-family: 'Poppins', sans-serif;
+}
+.reg-form form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+
+.login-btn{
+    display: flex;
+    justify-content: center;
+    align-items: center;}
+
+#detail-box{padding-left: 10px;
+    height: 28px;
+    width: 350px;
+    background-color: darkgray;
+    color: black;
+    border: 2px solid gray;
+    }
+#detail-box::placeholder{color: black;}
+
+#reg-button{
+    height: 35px;
+    width: 150px;
+    background-color:#2b2423;
+    color: white;
+    border: 2px solid gray;
+    border-radius: 15px;
+    cursor: pointer;
+    }
