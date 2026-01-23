@@ -1,50 +1,63 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Expense Dashboard</title>
-  <link rel="stylesheet" href="dashboard.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Header</title>
+    <link rel="stylesheet" href="dashboard.css">
 </head>
 <body>
 
-<div class="container">
+    <header class="dashboard-header">
+        <div class="title">
+            Dashboard
+        </div>
 
- 
-  <div class="sidebar">
-    <h2 class="logo">Expense<br>Tracker</h2>
-    <nav>
-      <a class="active">Dashboard</a>
-      <a>Add Expense</a>
-      <a>Reports</a>
-      <a>Categories</a>
-      <a>Logout</a>
-    </nav>
-  </div>
+        <div class="profile-section">
+            <img src="/public/assets/profile-pic.jpg" alt="Profile" class="profile-img">
+            <span class="username">Rohan</span>
+            <span class="arrow">▼</span>
+            <span class="notification">🔔</span>
+        </div>
+    </header>
 
-  
-  <main class="main">
+    <aside class="sidebar">
+        <!-- Logo -->
+        <div class="logo">
+            <img src="/public/assets/wallet.png" alt="logo">
+            <div class="logo-text">
+                <h2>EXPENSE</h2>
+                <span>TRACKER</span>
+            </div>
+        </div>
 
-   
-    <div class="topbar">
-      <h1>Welcome, Emily!</h1>
-    </div>
+        <!-- Menu -->
+        <nav class="menu">
+            <a href="#" class="menu-item active">
+                
+                Dashboard
+            </a>
 
-    <section class="stats">
-      <div class="card">₹28,450<br><span>Total Expenses</span></div>
-      <div class="card">₹6,200<br><span>This Month</span></div>
-      <div class="card">₹350<br><span>Today</span></div>
-    </section>
+            <a href="#" class="menu-item">
+                
+                Add Expense
+            </a>
 
-   
-    <section class="dashboard-grid">
-      <div class="box">Recent Expenses</div>
-      <div class="box highlight">Expense Summary</div>
-      <div class="box">Expense Breakdown</div>
-      <div class="box">Monthly Spending</div>
-    </section>
+            <a href="#" class="menu-item">
+               
+                Reports
+            </a>
 
-  </main>
-</div>
+            <a href="#" class="menu-item">
+               
+                Categories
+            </a>
 
+            <a href="#" class="menu-item logout">
+               
+                Logout
+            </a>
+        </nav>
+    </aside>
 </body>
 </html>
