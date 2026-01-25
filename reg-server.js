@@ -1,24 +1,25 @@
-const e = require('express');
 const express = require('express');
 const mongoose = require('mongoose');
 const path = require('path');
-const port =  3000;
 
 const app = express();
+const port = 3000;
 
+/* Middleware */
+app.use(express.urlencoded({ extended: true }));
+
+
+app.use(express.static(path.join(__dirname, 'public')));
+
+/* Home route */
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'reg-page.html'));
+});
+
+/* Start server */
 app.listen(port, () => {
   console.log(`Registration server is running on http://localhost:${port}`);
 });
-
-app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname, 'reg-page.html'));
-}); 
-
-app.use(express.static(path.join(__dirname)));
-app.use(express.static(path.join(__dirname, 'assets')));
-
-app.use(e.urlencoded({ extended: true }));
-
 
 
 // MongoDB connection

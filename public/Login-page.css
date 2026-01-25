@@ -9,7 +9,7 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
-    background-image: url(../public/assets/bg-img.jpeg);
+    background-image: url("assets/bg-img.jpeg");
     background-size: cover;
     background-position: center;
 }
