@@ -25,15 +25,15 @@ app.listen(port, () => {
 // MongoDB connection
 
 mongoose.connect('mongodb://127.0.0.1:27017/registrationDB')
-.then(() => console.log('Connected to MongoDB'))
-.catch(err => console.error(err));
+  .then(() => console.log('Connected to MongoDB'))
+  .catch(err => console.error(err));
 
 let userSchema = new mongoose.Schema({
-    name: {
+  name: {
     type: String,
     required: true
   },
-    email: {
+  email: {
     type: String,
     required: true,
     unique: true
@@ -44,16 +44,41 @@ let userSchema = new mongoose.Schema({
   }
 });
 
+
+
 const User = mongoose.model('data', userSchema);
 
 app.post('/register', async (req, res) => {
-    const { name, email, password } = req.body;
-    const newUser = new User({
-        name,
-        email,
-        password,
-    });
-    await newUser.save()
-    console.log(newUser);
-    res.send('Registration successful!');
-});  
+  const { name, email, password } = req.body;
+  const newUser = new User({
+    name,
+    email,
+    password,
+  });
+  await newUser.save()
+  console.log(newUser);
+  res.send('Registration successful!');
+});
+
+
+app.post('/login', async (req, res) => {
+  const { email, password } = req.body;
+
+  try {
+    const user = await User.findOne({ email: email });
+
+    if (!user) {
+      return res.send("User not found");x
+    }
+
+    if (user.password !== password) {
+      return res.send("Invalid password");
+    }
+
+    res.redirect('/dashboard.html');
+
+  } catch (err) {
+    console.log(err);
+    res.send("Error during login");
+  }
+});
