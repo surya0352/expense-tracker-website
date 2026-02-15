@@ -7,12 +7,12 @@ const app = express();
 const port = 3000;
 
 
-
 // DATABASE CONNECTION
 
 mongoose.connect('mongodb://127.0.0.1:27017/registrationDB')
   .then(() => console.log('Connected to MongoDB'))
   .catch(err => console.error(err));
+
 
 
 // SCHEMA & MODEL
@@ -37,7 +37,6 @@ const User = mongoose.model('User', userSchema);
 
 
 // MIDDLEWARE
-
 
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, 'public')));
@@ -118,7 +117,8 @@ app.get('/get-user', (req, res) => {
 });
 
 
-// START SERVER 
+
+//  START SERVER 
 
 app.listen(port, () => {
   console.log(`Server running at http://localhost:${port}`);
