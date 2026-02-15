@@ -21,12 +21,21 @@
 
 .side-up{
     display: flex;
-    justify-content: center;
+    padding-left: 20px;
     align-items: center;
     width: 12vw;
     height: 7vh;
     background-color: #693935;
 }
+.side-up h2{
+    font-size: medium;
+}
+.vertical-line {
+  width: 2px;        /* thickness */
+  height: 60%;     /* length */
+  background-color: lightgray;
+}
+
 .side-down {
     display: flex;
     flex-direction: column;
@@ -80,7 +89,6 @@
     flex-direction: row;
     justify-content: space-around;
     width: 70%;
-    border: black 1px solid;
 }
 
 .sllider-right {
