@@ -118,7 +118,7 @@ app.get('/get-user', (req, res) => {
 });
 
 
-// START SERVER (ALWAYS LAST)
+// START SERVER 
 
 app.listen(port, () => {
   console.log(`Server running at http://localhost:${port}`);
