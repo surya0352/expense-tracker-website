@@ -37,11 +37,6 @@
     gap: 20px;
 }
 
-.sidebar-left a {
-    text-decoration: none;
-    color: white;
-}
-
 .dashboard{
     display: flex;
     flex-direction: column;
