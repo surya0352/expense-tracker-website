@@ -1,38 +1,195 @@
-# Khata · Personal Expense Tracker
+# 💰 Personal Expense Tracker
 
-A full-stack personal expense tracker to record income and expenses, organize categories, manage recurring transactions, set monthly budgets with alerts, and visualize spending. Built with **Node.js**, **Express**, **MongoDB (Mongoose)**, and **HTML/CSS/JavaScript + Chart.js**.
+A simple and user-friendly web application to manage personal finances by tracking income, expenses, savings, and monthly budgets.
 
-## Quick start
+## 📌 About the Project
 
-1. Ensure **Node.js 20+** and **MongoDB** (e.g. `mongodb://127.0.0.1:27017`) are running.
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-3. Configure environment variables:
-   ```bash
-   copy .env.example .env
-   ```
-   Generate and set a strong `JWT_SECRET` in `.env`.
-4. Start the server:
-   ```bash
-   npm start
-   ```
-   Open **http://localhost:3000** in your browser.
+The **Personal Expense Tracker** is a full-stack web application designed to help users monitor and manage their daily financial activities.
 
-## Run tests
+Users can record their income and expenses, organize transactions into different categories, set monthly budgets, and analyze their spending habits through interactive charts and financial summaries.
 
-```bash
-npm test
+The main goal of this project is to make personal financial management easier, more organized, and more efficient.
+
+## ✨ Features
+
+- **User Authentication:** Secure user registration and login.
+- **Dashboard:** View overall financial information in one place.
+- **Income Management:** Add and manage income records.
+- **Expense Management:** Add, edit, and delete daily expenses.
+- **Category Management:** Organize expenses into categories such as Food, Transport, Shopping, and Utilities.
+- **Spending Overview:** Visualize monthly income and expenses.
+- **Expense Analytics:** View category-wise spending through charts.
+- **Budget Management:** Set monthly spending limits and track budget usage.
+- **Transaction History:** View and manage previous transactions.
+- **Responsive Design:** Access the application across different screen sizes.
+
+## 🖥️ Dashboard Preview
+
+The dashboard provides a quick overview of:
+
+- Total Balance
+- Total Income
+- Total Expenses
+- Total Savings
+- Monthly Spending Overview
+- Expense by Category
+- Budget Status
+
+## 🛠️ Tech Stack
+
+### Frontend
+- HTML5
+- CSS3
+- JavaScript
+- Chart.js
+
+### Backend
+- Node.js
+- Express.js
+
+### Database
+- MySQL
+
+### Authentication & Security
+- bcryptjs – Password hashing
+- jsonwebtoken – JWT-based authentication
+- dotenv – Environment variable management
+
+### Development Tools
+- Visual Studio Code
+- Git & GitHub
+- Postman
+
+## 📂 Project Structure
+
+```text
+Expense-Tracker/
+│
+├── frontend/
+│   ├── index.html
+│   ├── dashboard.html
+│   ├── transactions.html
+│   ├── budgets.html
+│   ├── css/
+│   │   └── style.css
+│   ├── js/
+│   │   └── script.js
+│   └── assets/
+│
+├── backend/
+│   ├── config/
+│   │   └── db.js
+│   ├── controllers/
+│   │   ├── authController.js
+│   │   ├── transactionController.js
+│   │   └── budgetController.js
+│   ├── middleware/
+│   │   └── authMiddleware.js
+│   ├── routes/
+│   │   ├── authRoutes.js
+│   │   ├── transactionRoutes.js
+│   │   └── budgetRoutes.js
+│   ├── .env
+│   ├── server.js
+│   └── package.json
+│
+├── .gitignore
+└── README.md
 ```
 
-Tests run against a dedicated MongoDB test database (`khata_expense_tracker_test` by default, or `MONGODB_TEST_URI`) and clean up after themselves.
+*The structure is a suggested organization and can be adjusted according to the actual implementation.*
 
-## Features & API
+## ⚙️ Installation and Setup
 
-- **Auth & Security**: `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout` (server-side JWT revocation via TTL blocklist), `GET/PUT /api/auth/me`, `POST /api/auth/change-password` (bumps `tokenVersion` to invalidate older tokens), bcrypt password hashing, per-IP rate limiting on auth routes, security headers + CSP, and strict 404 ownership isolation.
-- **Categories**: `GET/POST /api/categories`, `PUT /api/categories/:id` (rename), `DELETE /api/categories/:id` (blocked if referenced by transactions, budgets, or recurring rules).
-- **Transactions & CSV Export**: `GET/POST /api/transactions`, `GET/PUT/DELETE /api/transactions/:id`, `GET /api/transactions/export/csv` (formula-injection protected). Exact integer-paise arithmetic prevents floating-point drift.
-- **Recurring Transactions**: `GET/POST /api/recurring`, `PUT/DELETE /api/recurring/:id` with automatic materialization of due daily, weekly, monthly (month-end clamped), and yearly rules.
-- **Budgets & Copy-Forward**: `GET/POST /api/budgets`, `POST /api/budgets/copy-forward`, `PUT/DELETE /api/budgets/:id` with live spent tracking and `ok` / `warning` (>= 80%) / `exceeded` (>= 100%) status.
-- **Reports**: `GET /api/dashboard/summary`, `GET /api/reports/category`, `GET /api/reports/monthly`.
+### 1. Clone the Repository
+
+```bash
+git clone YOUR_GITHUB_REPOSITORY_URL
+```
+
+### 2. Navigate to the Project
+
+```bash
+cd Expense-Tracker
+```
+
+### 3. Install Backend Dependencies
+
+```bash
+cd backend
+npm install
+```
+
+### 4. Configure Environment Variables
+
+Create a `.env` file inside the backend folder.
+
+```env
+PORT=5000
+DB_HOST=localhost
+DB_USER=root
+DB_PASSWORD=your_password
+DB_NAME=expense_tracker
+JWT_SECRET=your_secret_key
+```
+
+### 5. Set Up the Database
+
+Create a MySQL database:
+
+```sql
+CREATE DATABASE expense_tracker;
+```
+
+Configure the database connection in the backend.
+
+### 6. Start the Backend Server
+
+```bash
+npm start
+```
+
+Or, if using nodemon:
+
+```bash
+npm run dev
+```
+
+### 7. Run the Frontend
+
+Open the frontend's `index.html` file in your browser or use the VS Code Live Server extension.
+
+## 🔐 Security
+
+- Passwords are hashed before being stored.
+- JWT tokens are used to authenticate users.
+- Environment variables protect sensitive configuration.
+- Protected routes restrict access to authenticated users.
+- User-specific database queries prevent access to other users' financial records.
+
+## 🚀 Future Enhancements
+
+- AI-based spending analysis and financial suggestions.
+- Monthly and yearly downloadable reports.
+- Receipt scanning using OCR.
+- Recurring expense tracking.
+- Dark mode.
+- Mobile application integration.
+
+## 🎯 Project Objectives
+
+- Improve personal financial awareness.
+- Simplify daily income and expense tracking.
+- Encourage better budgeting habits.
+- Provide visual insights into spending patterns.
+- Develop practical full-stack web development skills.
+
+## 👨‍💻 Contributors
+
+Developed as a collaborative Full Stack Web Development project.
+
+**Project:** Personal Expense Tracker
+
+## 📄 License
+
+This project is developed for educational purposes.
