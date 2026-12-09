@@ -13,6 +13,7 @@ const router = express.Router();
 const DEFAULT_CATEGORIES = {
   expense: ['Food', 'Transport', 'Shopping', 'Education', 'Entertainment', 'Utilities', 'Health', 'Other'],
   income: ['Salary', 'Pocket money', 'Scholarship', 'Freelance', 'Other'],
+  money_return: ['Refund', 'Reimbursement', 'Cashback', 'Loan Return', 'Other'],
 };
 
 const authLimiter = createRateLimiter({

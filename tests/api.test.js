@@ -398,4 +398,86 @@ describe('Khata API & Security Suite', () => {
     }
     assert.equal(got429, true);
   });
+
+  it('supports money_return categories, transactions, filters, and balance calculations', async () => {
+    const token = await registerUser();
+    const retCats = await req('/api/categories?type=money_return', { token });
+    assert.equal(retCats.status, 200);
+    assert.ok(retCats.json.some((c) => c.name === 'Refund'));
+
+    await addTx(token, 1000, 'income', 'Salary', '2026-11-01');
+    await addTx(token, 400, 'expense', 'Food', '2026-11-02');
+    const retTx = await addTx(token, 150, 'money_return', 'Refund', '2026-11-03', 'Order refund');
+    assert.equal(retTx.type, 'money_return');
+
+    const foodId = await getCategoryId(token, 'Food', 'expense');
+    assert.equal((await req('/api/transactions', {
+      method: 'POST',
+      token,
+      body: { category_id: foodId, amount: 50, type: 'money_return', transaction_date: '2026-11-03' },
+    })).status, 400);
+
+    const filtered = await req('/api/transactions?type=money_return', { token });
+    assert.equal(filtered.status, 200);
+    assert.equal(filtered.json.total, 1);
+    assert.equal(filtered.json.items[0].amount, 150);
+
+    const sum = await req('/api/dashboard/summary?start=2026-11-01&end=2026-11-30', { token });
+    assert.equal(sum.status, 200);
+    assert.equal(sum.json.income, 1000);
+    assert.equal(sum.json.expenses, 400);
+    assert.equal(sum.json.money_return, 150);
+    assert.equal(sum.json.net_savings, 750);
+    assert.equal(sum.json.balance, 750);
+
+    const monthly = await req('/api/reports/monthly?months=1&end_month=2026-11', { token });
+    assert.equal(monthly.status, 200);
+    assert.equal(monthly.json[0].money_return, 150);
+  });
+
+  it('supports overall "All" monthly budget across all expense categories', async () => {
+    const token = await registerUser();
+    const created = await req('/api/budgets', {
+      method: 'POST',
+      token,
+      body: { category_id: 'all', limit_amount: 1000, month: 11, year: 2026 },
+    });
+    assert.equal(created.status, 201);
+    assert.equal(created.json.category_id, null);
+    assert.equal(created.json.category_name, 'All');
+
+    // Duplicate "All" budget for the same month is rejected
+    assert.equal((await req('/api/budgets', {
+      method: 'POST',
+      token,
+      body: { category_id: null, limit_amount: 2000, month: 11, year: 2026 },
+    })).status, 409);
+
+    await addTx(token, 500, 'expense', 'Food', '2026-11-05');
+    await addTx(token, 350, 'expense', 'Transport', '2026-11-06');
+    await addTx(token, 2000, 'income', 'Salary', '2026-11-01'); // income ignored in expense budget
+
+    const list = await req('/api/budgets?month=11&year=2026', { token });
+    assert.equal(list.status, 200);
+    assert.equal(list.json[0].spent, 850);
+    assert.equal(list.json[0].percent, 85);
+    assert.equal(list.json[0].status, 'warning');
+
+    const updated = await req(`/api/budgets/${created.json.id}`, {
+      method: 'PUT',
+      token,
+      body: { limit_amount: 2000 },
+    });
+    assert.equal(updated.status, 200);
+    assert.equal(updated.json.status, 'ok');
+
+    const copied = await req('/api/budgets/copy-forward', {
+      method: 'POST',
+      token,
+      body: { month: 12, year: 2026 },
+    });
+    assert.equal(copied.status, 200);
+    assert.equal(copied.json.copied, 1);
+    assert.equal(copied.json.budgets[0].category_name, 'All');
+  });
 });

@@ -12,6 +12,8 @@ const { isValidDateISO } = require('../utils/dates');
 const router = express.Router();
 router.use(requireAuth);
 
+const VALID_TYPES = new Set(['income', 'expense', 'money_return']);
+
 function txOut(t, catMap) {
   const cid = String(t.categoryId._id || t.categoryId);
   const cname = t.categoryId?.name || (catMap ? catMap.get(cid) : '') || '';
@@ -35,8 +37,8 @@ function buildFilter(userId, q) {
   const filter = { userId };
 
   if (q.type !== undefined && q.type !== '') {
-    if (q.type !== 'income' && q.type !== 'expense') {
-      throw new HttpError(422, "type must be 'income' or 'expense'");
+    if (!VALID_TYPES.has(q.type)) {
+      throw new HttpError(422, "type must be 'income', 'expense', or 'money_return'");
     }
     filter.type = q.type;
   }
@@ -85,8 +87,8 @@ async function parseTxBody(body, userId) {
   const transactionDate = body?.transaction_date;
   const description = typeof body?.description === 'string' ? body.description.trim() : '';
 
-  if (type !== 'income' && type !== 'expense') {
-    throw new HttpError(422, "type must be 'income' or 'expense'");
+  if (!VALID_TYPES.has(type)) {
+    throw new HttpError(422, "type must be 'income', 'expense', or 'money_return'");
   }
   if (!isValidDateISO(transactionDate)) {
     throw new HttpError(422, 'transaction_date must be a valid YYYY-MM-DD date');

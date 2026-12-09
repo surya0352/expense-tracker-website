@@ -1,6 +1,6 @@
 import { api, auth } from "./api.js";
 import { state } from "./state.js";
-import { $, esc, openForm, openConfirm, toast } from "./util.js";
+import { $, esc, typeLabel, openForm, openConfirm, toast } from "./util.js";
 
 export async function renderSettings(view, { signal } = {}) {
   const cats = await api.get("/api/categories", { signal });
@@ -39,10 +39,11 @@ export async function renderSettings(view, { signal } = {}) {
         <div class="cat-cols">
           <div><h3>Expense</h3><ul>${list("expense") || '<li class="muted">None</li>'}</ul></div>
           <div><h3>Income</h3><ul>${list("income") || '<li class="muted">None</li>'}</ul></div>
+          <div><h3>Money Return</h3><ul>${list("money_return") || '<li class="muted">None</li>'}</ul></div>
         </div>
         <form id="add-cat" class="add-cat">
           <label>New category<input name="name" required maxlength="50"></label>
-          <label>Type<select name="type"><option value="expense">Expense</option><option value="income">Income</option></select></label>
+          <label>Type<select name="type"><option value="expense">Expense</option><option value="income">Income</option><option value="money_return">Money Return</option></select></label>
           <button class="btn primary" type="submit">Add category</button>
         </form>
         <p class="form-error" id="cat-error" role="alert"></p>
@@ -101,7 +102,7 @@ export async function renderSettings(view, { signal } = {}) {
   view.querySelectorAll("[data-rename]").forEach((b) => (b.onclick = () => {
     const cat = cats.find((c) => String(c.id) === b.dataset.rename);
     openForm({
-      title: `Rename ${cat.type} category`,
+      title: `Rename ${typeLabel(cat.type).toLowerCase()} category`,
       submitLabel: "Save name",
       body: `<label>Category name<input name="name" required maxlength="50" value="${esc(cat.name)}"></label>`,
       onSubmit: async (d) => {
@@ -116,7 +117,7 @@ export async function renderSettings(view, { signal } = {}) {
     const cat = cats.find((c) => String(c.id) === b.dataset.del);
     openConfirm({
       title: "Delete category",
-      message: `Delete the "${cat.name}" (${cat.type}) category?`,
+      message: `Delete the "${cat.name}" (${typeLabel(cat.type)}) category?`,
       onConfirm: async () => {
         await api.del(`/api/categories/${cat.id}`);
         toast("Category deleted");

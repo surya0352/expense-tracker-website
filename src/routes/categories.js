@@ -10,6 +10,21 @@ const { HttpError } = require('../utils/httpError');
 const router = express.Router();
 router.use(requireAuth);
 
+const VALID_TYPES = new Set(['income', 'expense', 'money_return']);
+const DEFAULT_RETURN_CATEGORIES = ['Refund', 'Reimbursement', 'Cashback', 'Loan Return', 'Other'];
+
+async function ensureReturnCategories(userId) {
+  const hasAny = await Category.exists({ userId, type: 'money_return' });
+  if (hasAny) return;
+  const docs = DEFAULT_RETURN_CATEGORIES.map((name) => ({
+    userId,
+    name,
+    nameLower: name.toLowerCase(),
+    type: 'money_return',
+  }));
+  await Category.insertMany(docs, { ordered: false }).catch(() => {});
+}
+
 function catOut(c) {
   return { id: String(c._id), name: c.name, type: c.type };
 }
@@ -24,10 +39,11 @@ function validateName(raw) {
 
 router.get('/', async (req, res, next) => {
   try {
+    await ensureReturnCategories(req.user._id);
     const query = { userId: req.user._id };
     if (req.query.type !== undefined && req.query.type !== '') {
-      if (req.query.type !== 'income' && req.query.type !== 'expense') {
-        throw new HttpError(422, "type must be 'income' or 'expense'");
+      if (!VALID_TYPES.has(req.query.type)) {
+        throw new HttpError(422, "type must be 'income', 'expense', or 'money_return'");
       }
       query.type = req.query.type;
     }
@@ -42,8 +58,8 @@ router.post('/', async (req, res, next) => {
   try {
     const name = validateName(req.body?.name);
     const type = req.body?.type;
-    if (type !== 'income' && type !== 'expense') {
-      throw new HttpError(422, "type must be 'income' or 'expense'");
+    if (!VALID_TYPES.has(type)) {
+      throw new HttpError(422, "type must be 'income', 'expense', or 'money_return'");
     }
     const nameLower = name.toLowerCase();
     const dup = await Category.exists({ userId: req.user._id, nameLower, type });

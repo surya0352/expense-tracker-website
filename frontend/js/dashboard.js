@@ -47,9 +47,9 @@ function recentRows(recent) {
     <tbody>${recent.map((t) => `
       <tr>
         <td data-label="Date" class="nowrap">${fmtDate(t.transaction_date)}</td>
-        <td data-label="Category">${esc(t.category_name)}${t.recurring_id ? '<span class="pill">Recurring</span>' : ""}</td>
+        <td data-label="Category">${esc(t.category_name)}${t.type === "money_return" ? '<span class="pill return">Money Return</span>' : ""}${t.recurring_id ? '<span class="pill">Recurring</span>' : ""}</td>
         <td data-label="Note">${t.description ? esc(t.description) : '<span class="muted">No note</span>'}</td>
-        <td data-label="Amount" class="num ${t.type === "income" ? "pos" : "neg"}">${signedMoney(t.amount, t.type)}</td>
+        <td data-label="Amount" class="num ${t.type === "income" || t.type === "money_return" ? "pos" : "neg"}">${signedMoney(t.amount, t.type)}</td>
       </tr>`).join("")}
     </tbody></table></div>`;
 }
@@ -105,7 +105,7 @@ export async function renderDashboard(view, { signal } = {}) {
           <span class="kpi-icon" aria-hidden="true">↗</span>
         </div>
         <strong class="kpi-value pos">${money(sum.income)}</strong>
-        <div class="kpi-foot">${esc(monthLabel)}</div>
+        <div class="kpi-foot">${esc(monthLabel)}${sum.money_return > 0 ? ` · +${money(sum.money_return)} returned` : ""}</div>
       </article>
 
       <article class="kpi tint-expense">
@@ -233,6 +233,7 @@ export async function renderDashboard(view, { signal } = {}) {
   Chart.defaults.font.family = '"Figtree", system-ui, sans-serif';
   const rupees = (v) => "₹" + Number(v).toLocaleString("en-IN");
 
+  const hasReturns = monthly.some((m) => m.money_return > 0);
   charts.push(new Chart($("#c-monthly"), {
     type: "bar",
     data: {
@@ -240,6 +241,7 @@ export async function renderDashboard(view, { signal } = {}) {
       datasets: [
         { label: "Income", data: monthly.map((m) => m.income), backgroundColor: "#10b981", borderRadius: 6, barPercentage: 0.72 },
         { label: "Expenses", data: monthly.map((m) => m.expenses), backgroundColor: "#ef4444", borderRadius: 6, barPercentage: 0.72 },
+        ...(hasReturns ? [{ label: "Money Return", data: monthly.map((m) => m.money_return), backgroundColor: "#2563eb", borderRadius: 6, barPercentage: 0.72 }] : []),
       ],
     },
     options: {

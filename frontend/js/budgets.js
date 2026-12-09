@@ -33,7 +33,7 @@ function card(b) {
         <span class="muted">${note}</span>
       </div>
       <div class="budget-foot">
-        <button class="btn small ghost" type="button" data-tx="${esc(b.category_id)}">View transactions &rsaquo;</button>
+        <button class="btn small ghost" type="button" data-tx="${esc(b.category_id || "")}">View transactions &rsaquo;</button>
         <div class="budget-foot-actions">
           <button class="btn small ghost" type="button" data-edit="${esc(b.id)}">Edit</button>
           <button class="btn small ghost danger" type="button" data-del="${esc(b.id)}">Delete</button>
@@ -51,8 +51,10 @@ export async function renderBudgets(view, { signal } = {}) {
   ]);
   if (signal?.aborted) return;
 
-  const used = new Set(budgets.map((b) => String(b.category_id)));
+  const used = new Set(budgets.filter((b) => b.category_id).map((b) => String(b.category_id)));
+  const hasAll = budgets.some((b) => !b.category_id);
   const free = cats.filter((c) => !used.has(String(c.id)));
+  const canAdd = !hasAll || free.length > 0;
   const reload = () => renderBudgets(view, { signal });
   const monthLabel = new Date(year, month - 1, 1).toLocaleDateString("en-IN", { month: "long", year: "numeric" });
 
@@ -69,7 +71,7 @@ export async function renderBudgets(view, { signal } = {}) {
           <button class="btn small ghost" id="next-m" type="button" aria-label="Next month">&rsaquo;</button>
         </div>
         <button class="btn" id="copy-prev" type="button">Copy from previous month</button>
-        <button class="btn primary" id="add" type="button" ${free.length ? "" : "disabled"}>+ Set a budget</button>
+        <button class="btn primary" id="add" type="button" ${canAdd ? "" : "disabled"}>+ Set a budget</button>
       </div>
     </div>
     ${budgets.length
@@ -100,18 +102,29 @@ export async function renderBudgets(view, { signal } = {}) {
     }
   };
 
-  $("#add").onclick = () => openForm({
-    title: "Set a budget",
-    submitLabel: "Set budget",
-    body: `
-      <label>Category<select name="category_id" required>${free.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("")}</select></label>
-      <label>Monthly limit (₹)<input name="limit_amount" type="number" step="0.01" min="0.01" required></label>`,
-    onSubmit: async (d) => {
-      await api.post("/api/budgets", { category_id: d.category_id, limit_amount: Number(d.limit_amount), month, year });
-      toast("Budget set");
-      reload();
-    },
-  });
+  $("#add").onclick = () => {
+    const catOptions = [
+      ...(!hasAll ? ['<option value="all">All</option>'] : []),
+      ...free.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`),
+    ].join("");
+    openForm({
+      title: "Set a budget",
+      submitLabel: "Set budget",
+      body: `
+        <label>Category<select name="category_id" required>${catOptions}</select></label>
+        <label>Monthly limit (₹)<input name="limit_amount" type="number" step="0.01" min="0.01" required></label>`,
+      onSubmit: async (d) => {
+        await api.post("/api/budgets", {
+          category_id: d.category_id === "all" ? null : d.category_id,
+          limit_amount: Number(d.limit_amount),
+          month,
+          year,
+        });
+        toast("Budget set");
+        reload();
+      },
+    });
+  };
 
   view.querySelectorAll("[data-tx]").forEach((btn) => (btn.onclick = () => {
     state.txFilters = { q: "", type: "expense", category_id: btn.dataset.tx, start, end, page: 1 };

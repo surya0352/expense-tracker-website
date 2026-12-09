@@ -1,6 +1,6 @@
 import { api, qs } from "./api.js";
 import { state } from "./state.js";
-import { $, esc, money, signedMoney, fmtDate, today, openForm, openConfirm, toast } from "./util.js";
+import { $, esc, money, signedMoney, typeLabel, fmtDate, today, openForm, openConfirm, toast } from "./util.js";
 
 const PAGE_SIZE = 15;
 
@@ -10,7 +10,7 @@ export async function openTransactionForm(tx, onSaved) {
   const options = (type, selected) => {
     const filtered = cats.filter((c) => c.type === type);
     if (!filtered.length) {
-      return `<option value="" disabled selected>No ${esc(type)} categories — create one in Settings</option>`;
+      return `<option value="" disabled selected>No ${esc(typeLabel(type).toLowerCase())} categories — create one in Settings</option>`;
     }
     return filtered
       .map((c) => `<option value="${esc(c.id)}"${String(c.id) === String(selected) ? " selected" : ""}>${esc(c.name)}</option>`)
@@ -18,8 +18,10 @@ export async function openTransactionForm(tx, onSaved) {
   };
   const type0 = tx ? tx.type : "expense";
   const selectedByType = {
+    expense: "",
+    income: "",
+    money_return: "",
     [type0]: tx ? String(tx.category_id) : "",
-    [type0 === "expense" ? "income" : "expense"]: "",
   };
 
   const recurSection = tx ? "" : `
@@ -47,6 +49,7 @@ export async function openTransactionForm(tx, onSaved) {
       <fieldset class="seg"><legend class="sr">Type</legend>
         <label><input type="radio" name="type" value="expense" ${type0 === "expense" ? "checked" : ""}><span>Expense</span></label>
         <label><input type="radio" name="type" value="income" ${type0 === "income" ? "checked" : ""}><span>Income</span></label>
+        <label><input type="radio" name="type" value="money_return" ${type0 === "money_return" ? "checked" : ""}><span>Money Return</span></label>
       </fieldset>
       <label>Category<select name="category_id" required>${options(type0, tx && tx.category_id)}</select></label>
       <label>Amount (₹)<input name="amount" type="number" step="0.01" min="0.01" required value="${tx ? tx.amount : ""}"></label>
@@ -114,9 +117,9 @@ export async function renderTransactions(view, { signal } = {}) {
     </div>
     <form class="filters" id="filters">
       <label>Search notes<input name="q" type="search" maxlength="100" placeholder="e.g. lunch, rent"></label>
-      <label>Type<select name="type"><option value="">All</option><option value="expense">Expense</option><option value="income">Income</option></select></label>
+      <label>Type<select name="type"><option value="">All</option><option value="expense">Expense</option><option value="income">Income</option><option value="money_return">Money Return</option></select></label>
       <label>Category<select name="category_id"><option value="">All</option>
-        ${cats.map((c) => `<option value="${esc(c.id)}">${esc(c.name)} (${esc(c.type)})</option>`).join("")}</select></label>
+        ${cats.map((c) => `<option value="${esc(c.id)}">${esc(c.name)} (${esc(typeLabel(c.type))})</option>`).join("")}</select></label>
       <label>From<input name="start" type="date"></label>
       <label>To<input name="end" type="date"></label>
       <button class="btn ghost" id="clear-filters" type="button">Clear</button>
@@ -165,9 +168,9 @@ export async function renderTransactions(view, { signal } = {}) {
         <tbody>${data.items.map((t) => `
           <tr>
             <td data-label="Date" class="nowrap">${fmtDate(t.transaction_date, true)}</td>
-            <td data-label="Category">${esc(t.category_name)}${t.recurring_id ? '<span class="pill">Recurring</span>' : ""}</td>
+            <td data-label="Category">${esc(t.category_name)}${t.type === "money_return" ? '<span class="pill return">Money Return</span>' : ""}${t.recurring_id ? '<span class="pill">Recurring</span>' : ""}</td>
             <td data-label="Note">${t.description ? esc(t.description) : '<span class="muted">No note</span>'}</td>
-            <td data-label="Amount" class="num ${t.type === "income" ? "pos" : "neg"}">${signedMoney(t.amount, t.type)}</td>
+            <td data-label="Amount" class="num ${t.type === "income" || t.type === "money_return" ? "pos" : "neg"}">${signedMoney(t.amount, t.type)}</td>
             <td class="actions">
               <button class="btn small ghost" data-edit="${esc(t.id)}">Edit</button>
               <button class="btn small ghost danger" data-del="${esc(t.id)}">Delete</button>
@@ -191,7 +194,7 @@ export async function renderTransactions(view, { signal } = {}) {
       const t = data.items.find((x) => String(x.id) === b.dataset.del);
       openConfirm({
         title: "Delete transaction",
-        message: `Delete this ${t.type} of ${money(t.amount)} (${t.category_name})?`,
+        message: `Delete this ${typeLabel(t.type).toLowerCase()} of ${money(t.amount)} (${t.category_name})?`,
         onConfirm: async () => {
           await api.del(`/api/transactions/${t.id}`);
           toast("Transaction deleted");

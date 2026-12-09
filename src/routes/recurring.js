@@ -12,6 +12,7 @@ const router = express.Router();
 router.use(requireAuth);
 
 const FREQUENCIES = new Set(['daily', 'weekly', 'monthly', 'yearly']);
+const VALID_TYPES = new Set(['income', 'expense', 'money_return']);
 
 function recurringOut(r, catName) {
   return {
@@ -50,8 +51,8 @@ router.post('/', async (req, res, next) => {
     const endDate = req.body?.end_date ? String(req.body.end_date) : null;
     const description = typeof req.body?.description === 'string' ? req.body.description.trim() : '';
 
-    if (type !== 'income' && type !== 'expense') {
-      throw new HttpError(422, "type must be 'income' or 'expense'");
+    if (!VALID_TYPES.has(type)) {
+      throw new HttpError(422, "type must be 'income', 'expense', or 'money_return'");
     }
     if (!FREQUENCIES.has(frequency)) {
       throw new HttpError(422, 'frequency must be daily, weekly, monthly, or yearly');
@@ -105,8 +106,8 @@ router.put('/:id', async (req, res, next) => {
     const rule = await getOwned(RecurringTransaction, req.params.id, req.user._id, 'RecurringTransaction');
 
     const nextType = req.body?.type ?? rule.type;
-    if (nextType !== 'income' && nextType !== 'expense') {
-      throw new HttpError(422, "type must be 'income' or 'expense'");
+    if (!VALID_TYPES.has(nextType)) {
+      throw new HttpError(422, "type must be 'income', 'expense', or 'money_return'");
     }
 
     const nextCategoryId = req.body?.category_id ?? rule.categoryId;

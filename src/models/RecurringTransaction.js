@@ -5,7 +5,7 @@ const recurringTransactionSchema = new mongoose.Schema(
     userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
     categoryId: { type: mongoose.Schema.Types.ObjectId, ref: 'Category', required: true },
     amountPaise: { type: Number, required: true, min: 1 },
-    type: { type: String, required: true, enum: ['income', 'expense'] },
+    type: { type: String, required: true, enum: ['income', 'expense', 'money_return'] },
     description: { type: String, default: '', trim: true, maxlength: 255 },
     frequency: { type: String, required: true, enum: ['daily', 'weekly', 'monthly', 'yearly'] },
     startDate: { type: String, required: true },   // YYYY-MM-DD

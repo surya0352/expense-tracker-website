@@ -26,6 +26,8 @@ function resolvePeriod(startRaw, endRaw) {
   return { start: startRaw, end: endRaw };
 }
 
+const VALID_TYPES = new Set(['income', 'expense', 'money_return']);
+
 async function totalsPaise(userId, start = null, end = null) {
   const match = { userId };
   if (start || end) {
@@ -39,11 +41,13 @@ async function totalsPaise(userId, start = null, end = null) {
   ]);
   let income = 0;
   let expenses = 0;
+  let moneyReturn = 0;
   for (const r of rows) {
     if (r._id === 'income') income = r.totalPaise;
     if (r._id === 'expense') expenses = r.totalPaise;
+    if (r._id === 'money_return') moneyReturn = r.totalPaise;
   }
-  return { income, expenses };
+  return { income, expenses, moneyReturn };
 }
 
 router.get('/dashboard/summary', async (req, res, next) => {
@@ -60,14 +64,15 @@ router.get('/dashboard/summary', async (req, res, next) => {
         .populate('categoryId', 'name'),
     ]);
 
-    const balancePaise = (req.user.openingBalancePaise || 0) + allTotals.income - allTotals.expenses;
-    const netSavingsPaise = periodTotals.income - periodTotals.expenses;
+    const balancePaise = (req.user.openingBalancePaise || 0) + allTotals.income + allTotals.moneyReturn - allTotals.expenses;
+    const netSavingsPaise = periodTotals.income + periodTotals.moneyReturn - periodTotals.expenses;
 
     res.json({
       period: { start, end },
       balance: fromPaise(balancePaise),
       income: fromPaise(periodTotals.income),
       expenses: fromPaise(periodTotals.expenses),
+      money_return: fromPaise(periodTotals.moneyReturn),
       net_savings: fromPaise(netSavingsPaise),
       recent: recent.map((t) => ({
         id: String(t._id),
@@ -90,8 +95,8 @@ router.get('/reports/category', async (req, res, next) => {
     await processDueRecurring(req.user._id);
     const { start, end } = resolvePeriod(req.query.start, req.query.end);
     const txType = req.query.type || 'expense';
-    if (txType !== 'income' && txType !== 'expense') {
-      throw new HttpError(422, "type must be 'income' or 'expense'");
+    if (!VALID_TYPES.has(txType)) {
+      throw new HttpError(422, "type must be 'income', 'expense', or 'money_return'");
     }
 
     const rows = await Transaction.aggregate([
@@ -187,6 +192,7 @@ router.get('/reports/monthly', async (req, res, next) => {
         label: monthLabel(cur.year, cur.month),
         income: 0.0,
         expenses: 0.0,
+        money_return: 0.0,
       });
       cur = addMonths(cur.year, cur.month, 1);
     }
@@ -195,6 +201,7 @@ router.get('/reports/monthly', async (req, res, next) => {
       const bucket = buckets.get(r._id.ym);
       if (bucket) {
         if (r._id.type === 'income') bucket.income = fromPaise(r.totalPaise);
+        else if (r._id.type === 'money_return') bucket.money_return = fromPaise(r.totalPaise);
         else bucket.expenses = fromPaise(r.totalPaise);
       }
     }

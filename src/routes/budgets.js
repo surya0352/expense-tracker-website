@@ -44,13 +44,25 @@ async function spentByCategory(userId, year, month) {
   return map;
 }
 
+function totalSpentPaise(spentMap) {
+  let sum = 0;
+  for (const val of spentMap.values()) sum += val;
+  return sum;
+}
+
+function spentForBudget(b, spentMap) {
+  if (!b.categoryId) return totalSpentPaise(spentMap);
+  return spentMap.get(String(b.categoryId._id || b.categoryId)) || 0;
+}
+
 function budgetOut(b, spentPaise, catName) {
   const limitPaise = b.limitPaise;
   const percent = limitPaise > 0 ? Number(((spentPaise / limitPaise) * 100).toFixed(1)) : 0.0;
+  const isAll = !b.categoryId;
   return {
     id: String(b._id),
-    category_id: String(b.categoryId._id || b.categoryId),
-    category_name: catName ?? b.categoryId?.name ?? '',
+    category_id: isAll ? null : String(b.categoryId._id || b.categoryId),
+    category_name: isAll ? 'All' : (catName ?? b.categoryId?.name ?? ''),
     month: b.month,
     year: b.year,
     limit_amount: fromPaise(limitPaise),
@@ -80,7 +92,7 @@ router.get('/', async (req, res, next) => {
       Budget.find({ userId: req.user._id, month, year }).sort({ _id: 1 }).populate('categoryId', 'name'),
       spentByCategory(req.user._id, year, month),
     ]);
-    res.json(budgets.map((b) => budgetOut(b, spentMap.get(String(b.categoryId._id || b.categoryId)) || 0)));
+    res.json(budgets.map((b) => budgetOut(b, spentForBudget(b, spentMap))));
   } catch (err) {
     next(err);
   }
@@ -88,8 +100,10 @@ router.get('/', async (req, res, next) => {
 
 router.post('/', async (req, res, next) => {
   try {
-    const cat = await getOwned(Category, req.body?.category_id, req.user._id, 'Category');
-    if (cat.type !== 'expense') {
+    const rawCat = req.body?.category_id;
+    const isAll = rawCat === null || rawCat === undefined || rawCat === '' || rawCat === 'all';
+    const cat = isAll ? null : await getOwned(Category, rawCat, req.user._id, 'Category');
+    if (cat && cat.type !== 'expense') {
       throw new HttpError(400, 'Budgets can only be set for expense categories');
     }
     const month = Number(req.body?.month);
@@ -107,20 +121,22 @@ router.post('/', async (req, res, next) => {
       throw new HttpError(422, e.message);
     }
 
-    const dup = await Budget.exists({ userId: req.user._id, categoryId: cat._id, month, year });
+    const categoryObjectId = cat ? cat._id : null;
+    const label = cat ? cat.name : 'All';
+    const dup = await Budget.exists({ userId: req.user._id, categoryId: categoryObjectId, month, year });
     if (dup) {
-      throw new HttpError(409, `A budget for ${cat.name} already exists for that month`);
+      throw new HttpError(409, `A budget for ${label} already exists for that month`);
     }
 
     const budget = await Budget.create({
       userId: req.user._id,
-      categoryId: cat._id,
+      categoryId: categoryObjectId,
       limitPaise,
       month,
       year,
     });
     const spentMap = await spentByCategory(req.user._id, year, month);
-    res.status(201).json(budgetOut(budget, spentMap.get(String(cat._id)) || 0, cat.name));
+    res.status(201).json(budgetOut(budget, spentForBudget(budget, spentMap), label));
   } catch (err) {
     if (err && err.code === 11000) {
       return next(new HttpError(409, 'A budget for this category already exists for that month'));
@@ -180,7 +196,7 @@ router.post('/copy-forward', async (req, res, next) => {
     return res.json({
       copied: toInsert.length,
       skipped,
-      budgets: allTarget.map((b) => budgetOut(b, spentMap.get(String(b.categoryId._id || b.categoryId)) || 0)),
+      budgets: allTarget.map((b) => budgetOut(b, spentForBudget(b, spentMap))),
     });
   } catch (err) {
     next(err);
@@ -198,9 +214,9 @@ router.put('/:id', async (req, res, next) => {
     }
     budget.limitPaise = limitPaise;
     await budget.save();
-    await budget.populate('categoryId', 'name');
+    if (budget.categoryId) await budget.populate('categoryId', 'name');
     const spentMap = await spentByCategory(req.user._id, budget.year, budget.month);
-    res.json(budgetOut(budget, spentMap.get(String(budget.categoryId._id || budget.categoryId)) || 0));
+    res.json(budgetOut(budget, spentForBudget(budget, spentMap)));
   } catch (err) {
     next(err);
   }

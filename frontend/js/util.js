@@ -13,7 +13,11 @@ export const money = (n) => {
   return inr.format(v);
 };
 
-export const signedMoney = (n, type) => `${type === "income" ? "+" : "−"}${inr.format(Math.abs(round2(n)))}`;
+export const signedMoney = (n, type) =>
+  `${type === "income" || type === "money_return" ? "+" : "−"}${inr.format(Math.abs(round2(n)))}`;
+
+export const typeLabel = (type) =>
+  type === "money_return" ? "Money Return" : type === "income" ? "Income" : "Expense";
 
 const pad = (n) => String(n).padStart(2, "0");
 export const monthStr = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
